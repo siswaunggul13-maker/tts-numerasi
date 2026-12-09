@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<base target="_top">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>
+/* Layout: satu kolom, meja belajar kertas petak; papan TTS sebagai pusat */
+:root{--bg:#dfeee9;--grid:#c8e0d8;--card:#fdfffe;--soft:#eef7f4;--ink:#10322d;--mute:#52706a;--line:#bcd8d0;--acc:#0b7a69;--acc2:#085b4e;--on:#fff;--gold:#ffcb45;--gold2:#c78f00;--goldink:#4a3300;--coral:#e8603c;--coral2:#a93b1d;--good:#1f9d57;--bad:#d43a52;--fill:#cdeee5;--tile:#fff;
+--disp:'Baloo 2','Trebuchet MS',sans-serif;--body:'Plus Jakarta Sans',system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#081c1a;--grid:#11302c;--card:#102a27;--soft:#16352f;--ink:#e8f7f2;--mute:#9cc0b7;--line:#2a524a;--acc:#27b59b;--acc2:#16806d;--on:#04201b;--fill:#1d5a4e;--tile:#183c36;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#081c1a;--grid:#11302c;--card:#102a27;--soft:#16352f;--ink:#e8f7f2;--mute:#9cc0b7;--line:#2a524a;--acc:#27b59b;--acc2:#16806d;--on:#04201b;--fill:#1d5a4e;--tile:#183c36;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0}
+#ta{width:100%}
+body{background:var(--bg) linear-gradient(var(--grid) 1px,transparent 1px) 0 0/28px 28px;color:var(--ink);font-family:var(--body);min-height:100%}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/28px 28px}
+.wrap{max-width:900px;margin:0 auto;padding-block:16px 28px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:14px}
+h1,h2,h3{font-family:var(--disp);margin:0;line-height:1.15;text-wrap:balance}
+p{margin:0;line-height:1.65}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 8px 0 rgba(8,60,50,.12)}
+button{font:700 14px var(--body);cursor:pointer;color:var(--ink);background:var(--soft);border:1px solid var(--line);border-bottom-width:4px;border-radius:13px;padding:10px 14px;transition:transform .1s}
+button:active{transform:translateY(2px)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.primary{background:var(--acc);border-color:var(--acc2);color:var(--on)}
+.warm{background:var(--gold);border-color:var(--gold2);color:var(--goldink)}
+.big{font:800 20px var(--disp);padding:14px 22px;width:100%}
+header{display:flex;align-items:center;gap:12px}
+.logo{display:grid;grid-template-columns:repeat(2,22px);gap:3px;font:800 15px var(--disp)}
+.logo i{font-style:normal;height:22px;display:grid;place-items:center;border-radius:6px;background:var(--gold);color:var(--goldink)}
+.logo i:nth-child(2),.logo i:nth-child(3){background:var(--coral);color:#fff}
+header h1{font-size:clamp(23px,5vw,32px);font-weight:800;color:var(--acc)}
+header small{display:block;color:var(--mute);font-weight:600}
+header .sp{margin-left:auto;display:flex;gap:8px}
+header .sp button{width:44px;height:44px;padding:0;font-size:18px}
+#start{max-width:560px;width:100%;margin:0 auto;text-align:center;display:flex;flex-direction:column;gap:16px}
+.demo{display:flex;justify-content:center;gap:8px}
+.demo span{width:52px;height:52px;display:grid;place-items:center;border-radius:13px;font:800 24px var(--disp);background:var(--gold);color:var(--goldink);border-bottom:4px solid var(--gold2);animation:bob 2.6s ease-in-out infinite}
+.demo span:nth-child(even){background:var(--tile);color:var(--acc);border:2px dashed var(--acc);animation-delay:.4s}
+@keyframes bob{50%{transform:translateY(-5px)}}
+#start h2{font-size:clamp(24px,6vw,34px)}
+.three{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.three div{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:10px 4px;font-size:11px;color:var(--mute)}
+.three b{display:block;font:800 17px var(--disp);color:var(--ink)}
+label,.lab{font-weight:800;text-align:left;display:block;font-size:13px}
+input{width:100%;font:700 17px var(--body);padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--tile);color:var(--ink);margin-top:6px}
+.levels{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.levels button{padding:9px 4px;font-size:13px}
+.levels small{display:block;font-weight:600;font-size:10px}
+.levels button[aria-pressed="true"]{background:var(--acc);color:var(--on);border-color:var(--acc2)}
+.err{color:var(--bad);font-weight:700;font-size:13px;text-align:left}
+.board-list{text-align:left;font-size:13px}
+.board-list li{padding:3px 0}
+#game{display:flex;flex-direction:column;gap:14px}
+.stats{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px}
+.stats div{background:var(--soft);border-radius:14px;padding:8px 12px;font-size:11px;color:var(--mute);font-weight:700;min-width:0}
+.stats b{display:block;font:800 19px var(--disp);color:var(--ink);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar{height:10px;background:var(--soft);border-radius:9px;margin-top:12px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--gold));transition:width .3s}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.tools .info{font-weight:800;font-size:12px;color:var(--mute)}
+.zoom{display:flex;gap:6px}
+.zoom button{padding:6px 11px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;font-weight:700;color:var(--mute);margin:12px 0}
+.legend i{display:inline-block;width:13px;height:13px;border-radius:4px;vertical-align:-2px;margin-right:5px;background:var(--gold)}
+#scroll{overflow:auto;max-height:70vh;background:var(--soft);border-radius:16px;border:1px solid var(--line);padding:14px}
+#board{display:grid;gap:3px;margin:0 auto;width:max-content;--s:40px}
+.c{position:relative;width:var(--s);height:var(--s);padding:0;border-radius:calc(var(--s)*.22);font:800 calc(var(--s)*.43) var(--disp);display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.c.given{background:var(--gold);border-color:var(--gold2);color:var(--goldink);cursor:default}
+.c.given.op{background:var(--coral);border-color:var(--coral2);color:#fff}
+.c.blank{background:var(--tile);border:2px dashed var(--acc);color:var(--mute)}
+.c.filled{background:var(--fill);border-style:solid;color:var(--ink)}
+.c.inline{box-shadow:0 0 0 2px var(--gold)}
+.c.ok{background:var(--good);border:0;color:#fff}
+.c.no{background:var(--bad);border:0;color:#fff}
+.c.help{background:var(--acc);border:0;color:var(--on)}
+.c em{position:absolute;top:-5px;right:-5px;font:800 calc(var(--s)*.24) var(--body);font-style:normal;background:#07201c;color:#ffdf80;border-radius:9px;padding:0 4px;z-index:1}
+.note{font-size:12px;color:var(--mute);text-align:center;margin-top:10px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.actions button{flex:1 1 150px;max-width:240px;font:800 16px var(--disp)}
+#review ol{columns:2 220px;font:700 14px var(--body);padding-left:26px;line-height:1.9;font-variant-numeric:tabular-nums}
+.ov{position:fixed;inset:0;z-index:20;background:rgba(3,20,17,.65);display:flex;overflow:auto;padding:16px}
+.modal{margin:auto;width:100%;max-width:370px;display:flex;flex-direction:column;gap:12px;text-align:center;animation:pop .18s}
+@keyframes pop{from{transform:scale(.94)}}
+.head{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px}
+#screen{border:2px solid var(--line);background:var(--soft);border-radius:15px;padding:6px;font:800 32px var(--disp);min-height:68px;display:grid;place-items:center}
+#context{font:700 13px var(--body);color:var(--mute);font-variant-numeric:tabular-nums}
+.ops{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.ops button{font:800 24px var(--disp);padding:6px;background:var(--coral);border-color:var(--coral2);color:#fff}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.keys button{font:800 21px var(--disp);padding:9px 2px}
+.score{background:var(--acc);color:var(--on);border-radius:18px;padding:12px}
+.score b{display:block;font:800 54px/1.1 var(--disp)}
+footer{text-align:center;font-size:12px;font-weight:700;color:var(--mute)}
+.conf{position:fixed;top:-12px;width:9px;height:14px;z-index:30;pointer-events:none;animation:fall 2.8s linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@media (max-width:480px){.card{padding:14px}.logo{display:none}.demo span{width:46px;height:46px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#profil{position:fixed;inset:0;z-index:25;overflow:auto;padding:16px;color:#fff;background:#17144a radial-gradient(#4a4690 1.2px,transparent 1.3px) 0 0/22px 22px;font-family:var(--body)}
+.pf{max-width:860px;margin:0 auto;display:grid;grid-template-columns:240px minmax(0,1fr);gap:18px}
+.pf .kaca{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:16px}
+.pf-atas{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-weight:800;color:#5ee7f5}
+.pf-atas i{font-style:normal;background:#ffc21f;border-radius:10px;width:34px;height:34px;display:grid;place-items:center}
+.pf-atas span{margin-left:auto;color:#cfd2ff;font-size:12px;background:#201d52;border-radius:10px;padding:6px 12px}
+.pf-kiri{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+.pf-foto{position:relative;width:170px;height:170px;border-radius:50%;padding:5px;background:linear-gradient(135deg,#12c2d8,#8b5cf6)}
+.pf-foto .bingkai{width:100%;height:100%;border-radius:50%;overflow:hidden;border:3px solid #17144a;background:#2d2a66;display:grid;place-items:center;font:800 48px var(--disp)}
+.pf-foto img,.pf-logo img{width:100%;height:100%;object-fit:cover}
+.pf-logo img{object-fit:contain}
+.pf-foto b{position:absolute;right:8px;bottom:8px;width:32px;height:32px;border-radius:50%;background:#10b981;border:3px solid #17144a;display:grid;place-items:center}
+.pf-instansi{display:flex;gap:12px;align-items:center;width:100%;font-size:12px;font-weight:800}
+.pf-logo{flex:0 0 40px;height:40px;border-radius:10px;background:#fff;display:grid;place-items:center;overflow:hidden;padding:3px;font-size:22px}
+.pf small{display:block;font-size:11px;font-weight:700;color:#a9abd6}
+.pf-instansi small,.pf-tag small{color:#5ee7f5}
+.pf-utama{display:flex;flex-direction:column;gap:14px;min-width:0}
+.pf-jabatan{align-self:flex-start;font-size:12px;font-weight:800;color:#7ff0ff;background:rgba(18,194,216,.18);border:1px solid #1a8ea8;border-radius:20px;padding:4px 12px}
+.pf h2{font:800 clamp(27px,5vw,36px)/1.1 var(--body)}
+.pf-sub{color:#c7c9f5}
+.pf-tag{border:1px solid #2a7fa0;border-radius:14px;padding:12px 14px;background:linear-gradient(90deg,rgba(18,194,216,.18),rgba(139,92,246,.25))}
+.pf-tag em{display:block;margin-top:6px;font-weight:800;color:#ffd34d}
+.pf-info{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pf-info>div{display:flex;gap:10px;align-items:center;background:#14152f;border:1px solid #34345c;border-radius:13px;padding:10px 12px;font-size:12px;font-weight:800;min-width:0}
+.pf-info i{font-style:normal;font-size:20px}
+.pf-ganti{grid-column:2;display:flex;flex-direction:column;gap:10px;font-size:12px}
+.pf-baris{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;font-weight:800;color:#5ee7f5}
+.pf-urls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pf-urls div{display:flex;gap:6px;min-width:0}
+.pf input{margin:0;padding:8px 10px;font-size:12px;min-width:0;background:#14152f;color:#fff;border-color:#34345c}
+.pf button{font-size:12px;padding:7px 12px;color:#fff;border:0;background:#2563eb}
+.pf button.sian{background:#06a9c9}.pf button.ungu{background:#a34cf0}
+.pf-ganti p{color:#c7c9f5;font-size:11px}.pf code{color:#ffd34d}
+@media (max-width:700px){.pf{grid-template-columns:minmax(0,1fr)}.pf-ganti{grid-column:1}.pf-info,.pf-urls{grid-template-columns:1fr}}
+</style>
+
+</head>
+<body>
+<div class="wrap">
+<header class="card">
+  <div class="logo" aria-hidden="true"><i>7</i><i>×</i><i>=</i><i>9</i></div>
+  <div><h1>TTS NUMERASI</h1><small id="by">Teka-teki silang matematika</small></div>
+  <div class="sp"><button id="helpBtn" aria-label="Cara bermain">?</button><button id="snd" aria-label="Suara">🔊</button><button id="profBtn" aria-label="Profil pengembang" title="Profil pengembang">👤</button></div>
+</header>
+
+<section id="start" class="card">
+  <div class="demo" aria-hidden="true"><span>8</span><span>×</span><span>4</span><span>=</span><span>32</span></div>
+  <h2>Silangkan angka, taklukkan papannya!</h2>
+  <p>Isi <b>angka</b>, <b>operasi (+, −, ×, :)</b>, dan <b>tanda =</b> sampai setiap jalur 5 kotak menjadi persamaan yang benar.</p>
+  <div class="three"><div><b>+5 poin</b>per kotak benar</div><div><b>Selalu acak</b>papan baru tiap main</div><div><b>Timer</b>berjalan otomatis</div></div>
+  <label for="name">Nama kamu<input id="name" maxlength="24" placeholder="Contoh: Ahmad, Siti, Budi" autocomplete="off"></label>
+  <div><span class="lab">Tingkat kesulitan</span><div class="levels" id="levels"></div></div>
+  <div class="err" id="err" hidden>Tulis namamu dulu, lalu tekan Mulai.</div>
+  <button class="primary big" id="go">▶ MULAI MAIN</button>
+  <div class="board-list" id="best" hidden><b>🏆 Peringkat 10 besar</b><ol></ol></div>
+</section>
+
+<main id="game" hidden>
+  <div class="card">
+    <div class="stats"><div>Pemain<b id="who"></b></div><div>Waktu<b id="time">00:00</b></div><div>Terisi<b id="count"></b></div></div>
+    <div class="bar"><i id="prog"></i></div>
+  </div>
+  <div class="card">
+    <div class="tools"><span class="info" id="info"></span><div class="zoom"><button id="zo" aria-label="Perkecil">−</button><button id="zv" aria-label="Ukuran normal">100%</button><button id="zi" aria-label="Perbesar">+</button><button id="fit" class="primary">Pas layar</button></div></div>
+    <div class="legend" id="legend"></div>
+    <div id="scroll"><div id="board"></div></div>
+    <div class="note">Geser papan dan ketuk kotak putih untuk mengisi. Kotak kuning dan jingga adalah petunjuk awal.</div>
+  </div>
+  <div class="actions" id="play"><button id="hint">💡 Bantuan (3)</button><button class="warm" id="new">🔄 Acak TTS baru</button><button class="primary" id="done">🏁 Selesai</button></div>
+  <div class="actions" id="after" hidden><button id="showRes">🏆 Lihat hasil</button><button class="primary" id="again">▶ Main lagi</button></div>
+  <div class="card" id="review" hidden><h3>Pembahasan semua jalur</h3><ol></ol></div>
+</main>
+<footer id="foot">Belajar berhitung sambil bermain · Dirancang oleh: Zainal Abidin, S.Pd. · 2026</footer>
+</div>
+<div class="ov" id="ov" hidden><div class="card modal" id="modal" role="dialog" aria-modal="true"></div></div>
+
+<section id="profil" role="dialog" aria-modal="true" aria-label="Profil pengembang" hidden>
+<div class="pf">
+  <div class="kaca pf-atas"><i>🪪</i>PROFIL PENGEMBANG APLIKASI<span id="pfLabel"></span></div>
+  <div class="pf-kiri">
+    <div class="pf-foto"><div class="bingkai" id="pfFoto"></div><b>✓</b></div>
+    <div class="kaca pf-instansi"><div class="pf-logo" id="pfLogo"></div><div><small>INSTANSI PENDIDIKAN</small><span data-pf="sekolah"></span></div></div>
+  </div>
+  <div class="pf-utama kaca">
+    <span class="pf-jabatan" data-pf="jabatan"></span>
+    <h2 data-pf="nama"></h2>
+    <div class="pf-sub"><span data-pf="sekolah"></span> • <span data-pf="wilayah"></span></div>
+    <div class="pf-tag"><small>TAGLINE INOVASI</small><em>"<span data-pf="tagline"></span>"</em></div>
+    <div class="pf-info">
+      <div><i>🏫</i><span><small>Unit Kerja</small><span data-pf="sekolah"></span></span></div>
+      <div><i>📍</i><span><small>Wilayah</small><span data-pf="wilayah"></span></span></div>
+      <div><i>🧪</i><span><small>Bidang Studi</small><span data-pf="bidang"></span></span></div>
+      <div><i>📅</i><span><small>Tahun Pengembangan</small><span data-pf="tahun"></span></span></div>
+    </div>
+  </div>
+  <div class="pf-ganti kaca">
+    <div class="pf-baris">🖼️ Ganti Tautan Foto Profil / Logo Sekolah (Pratinjau Langsung)<button id="pfHome">🏠 Beranda</button></div>
+    <div class="pf-urls">
+      <div><input id="urlFoto" aria-label="URL foto profil" placeholder="Tempel URL foto profil..."><button class="sian" id="setFoto">Pasang</button></div>
+      <div><input id="urlLogo" aria-label="URL logo sekolah" placeholder="Tempel URL logo sekolah..."><button class="ungu" id="setLogo">Pasang</button></div>
+    </div>
+    <p id="pfPesan" aria-live="polite">Tip: tombol Pasang hanya pratinjau. Agar permanen, tempel tautan pada <code>DEVELOPER_PHOTO_URL</code> dan <code>SCHOOL_LOGO_URL</code> di bagian atas kode JavaScript file Index.html.</p>
+  </div>
+</div>
+</section>
+<script>
+window.addEventListener('error',function(e){
+  if(!e.message)return;
+  var d=document.createElement('div');
+  d.style.cssText='position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#b3203a;color:#fff;padding:10px;border-radius:10px;font:13px sans-serif';
+  d.textContent='Error: '+e.message+' (baris '+e.lineno+')';
+  document.body.appendChild(d);
+});
+</script>
+<script>
+/* ===== PROFIL PENGEMBANG: ubah di bagian ini ===== */
+const DEVELOPER_PHOTO_URL = "https://lh3.googleusercontent.com/d/1Tdg14mcPsiHvgiR7Zve9CjBHhfczrjtt";   /* tempel link foto profil di antara tanda kutip */
+const SCHOOL_LOGO_URL     = "https://lh3.googleusercontent.com/d/1xJc-LiTJQa32kQOWw4tiNwWmhJ8VsyWr";   /* tempel link logo sekolah di antara tanda kutip */
+const PROFIL = {
+  nama: "Zainal Abidin, S.Pd.",
+  jabatan: "Guru Mata Pelajaran Kimia",
+  sekolah: "SMA Negeri Unggul Pidie Jaya",
+  wilayah: "Kabupaten Pidie Jaya, Aceh",
+  tagline: "Inovasi Digital untuk Kemajuan Pendidikan Indonesia.",
+  bidang: "Kimia SMA • Kurikulum Merdeka",
+  tahun: "2026",
+  label: "TTS Numerasi • 2026"
+};
+/* ================================================= */
+(function(){
+const $=function(id){return document.getElementById(id)};
+/* Tautan berbagi Google Drive diubah menjadi tautan gambar langsung. */
+function linkGambar(u){
+  u=u.trim();
+  if(u.indexOf('drive.google.com')<0)return u;
+  const m=u.match(/(?:[/]d[/]|[?&]id=)([A-Za-z0-9_-]+)/);
+  return m?['https:','','drive.google.com','thumbnail?id='+m[1]+'&sz=w1000'].join('/'):u;
+}
+function pasang(id,url,cadangan,alt){
+  const w=$(id);w.textContent=cadangan;if(!url.trim())return;
+  const img=new Image();img.alt=alt;img.referrerPolicy='no-referrer';
+  img.onload=()=>{w.textContent='';w.appendChild(img)};
+  img.onerror=()=>{$('pfPesan').textContent='Gambar gagal dimuat. Pastikan tautannya benar dan aksesnya "Siapa saja yang memiliki link".'};
+  img.src=linkGambar(url);
+}
+const inisial=PROFIL.nama.split(',')[0].split(' ').map(k=>k[0]).slice(0,2).join('');
+document.querySelectorAll('[data-pf]').forEach(e=>e.textContent=PROFIL[e.dataset.pf]);
+$('pfLabel').textContent=PROFIL.label;
+pasang('pfFoto',DEVELOPER_PHOTO_URL,inisial,'Foto pengembang');
+pasang('pfLogo',SCHOOL_LOGO_URL,'🏫','Logo sekolah');
+const tutupProfil=()=>{$('profil').hidden=true;document.body.style.overflow='';$('profBtn').focus()};
+$('profBtn').onclick=()=>{$('profil').hidden=false;document.body.style.overflow='hidden';$('pfHome').focus()};
+$('pfHome').onclick=tutupProfil;
+addEventListener('keydown',e=>{if(e.key=='Escape'&&!$('profil').hidden)tutupProfil()});
+$('setFoto').onclick=()=>pasang('pfFoto',$('urlFoto').value,inisial,'Foto pengembang');
+$('setLogo').onclick=()=>pasang('pfLogo',$('urlLogo').value,'🏫','Logo sekolah');
+})();
+</script>
+<script>
+
+/* Isi nama perancang di sini jika ingin ditampilkan. */
+const PERANCANG = PROFIL.nama;
+const ROWS=13, COLS=15;
+const LEVELS={mudah:{n:"Mudah",d:"1–50 · + −",max:50,ops:['+','−'],lines:18,keep:.12},
+ sedang:{n:"Sedang",d:"1–100 · semua operasi",max:100,ops:['+','−','×',':'],lines:24,keep:.04},
+ sma:{n:"Menantang",d:"1–200 · petunjuk minim",max:200,ops:['+','−','×',':'],lines:28,keep:0}};
+const $=id=>document.getElementById(id);
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const calc=(a,o,b)=>o=='+'?a+b:o=='−'?a-b:o=='×'?a*b:a/b;
+const isTrue=v=>{const[a,o,b,e,c]=v;return /^\d+$/.test(a)&&/^\d+$/.test(b)&&/^\d+$/.test(c)&&['+','−','×',':'].includes(o)&&e=='='&&calc(+a,o,+b)===+c};
+
+const cache={};
+function pool(key){
+  if(cache[key])return cache[key];
+  const L=LEVELS[key],all=[],byOp={},idx=[{},{},{},{},{}];
+  for(const o of L.ops){byOp[o]=[];const md=o=='×'||o==':';
+    for(let a=md?2:1;a<=L.max;a++)for(let b=md?2:1;b<=L.max;b++){
+      const c=calc(a,o,b);
+      if(!Number.isInteger(c)||c<(md?2:1)||c>L.max)continue;
+      const e=[''+a,o,''+b,'=',''+c];all.push(e);byOp[o].push(e);
+      e.forEach((v,i)=>(idx[i][v]||=[]).push(e));
+    }}
+  return cache[key]={all,byOp,idx};
+}
+function matches(P,known){
+  let list=null;
+  known.forEach((v,i)=>{if(v!=null&&i!=3){const l=P.idx[i][v]||[];if(!list||l.length<list.length)list=l}});
+  return (list||P.all).filter(e=>known.every((v,i)=>v==null||e[i]===v));
+}
+function build(key){
+  const P=pool(key),L=LEVELS[key],cells=new Map(),lines=[];
+  const pos=(r,c,d,i)=>d?[r+i,c]:[r,c+i];
+  function tryPlace(r,c,d){
+    if(r<0||c<0||r%2||c%2||(d?r+4>=ROWS||c>=COLS:c+4>=COLS||r>=ROWS))return false;
+    const ks=[],known=[null,null,null,null,null];
+    for(let i=0;i<5;i++){const k=pos(r,c,d,i).join();ks.push(k);const x=cells.get(k);
+      if(x){if(x.dirs[d]||i%2)return false;known[i]=x.v}}
+    let m=[];
+    for(const o of shuffle([...L.ops])){
+      let src=P.byOp[o];
+      const f=known.findIndex(v=>v!=null);
+      if(f>=0)src=(P.idx[f][known[f]]||[]).filter(e=>e[1]==o);
+      m=src.filter(e=>known.every((v,i)=>v==null||e[i]===v));
+      if(m.length)break;
+    }
+    if(!m.length)return false;
+    const e=m[rnd(m.length)];
+    ks.forEach((k,i)=>{const x=cells.get(k)||{v:e[i],dirs:[false,false]};x.dirs[d]=true;cells.set(k,x)});
+    lines.push(ks);return true;
+  }
+  tryPlace(2*rnd(3),2*rnd(4),0);
+  for(let t=0;t<2500&&lines.length<L.lines;t++){
+    const nums=[...cells].filter(([,x])=>/\d/.test(x.v)&&!(x.dirs[0]&&x.dirs[1]));
+    const [k,x]=nums[rnd(nums.length)],[r,c]=k.split(',').map(Number),d=x.dirs[0]?1:0,p=2*rnd(3);
+    tryPlace(d?r-p:r,d?c:c-p,d);
+    /* jalur lepas agar papan terisi merata bila persilangan buntu */
+    if(t%120==119)tryPlace(2*rnd(7),2*rnd(8),rnd(2));
+  }
+  return{cells,lines};
+}
+/* Petunjuk dipilih agar seluruh papan bisa diselesaikan dengan penalaran. */
+function solvable(P,cells,lines,blank){
+  const known=new Map();cells.forEach((x,k)=>{if(!blank.has(k))known.set(k,x.v)});
+  let moved=true;
+  while(moved){moved=false;
+    for(const l of lines){
+      const v=l.map(k=>known.get(k)??null);
+      if(v.every(a=>a!=null))continue;
+      if(v[3]==null){known.set(l[3],'=');v[3]='=';moved=true}
+      if(v.filter((a,i)=>a!=null&&i!=3).length<2)continue;
+      const m=matches(P,v);
+      l.forEach((k,i)=>{if(v[i]==null&&m.length&&m.every(e=>e[i]===m[0][i])){known.set(k,m[0][i]);moved=true}});
+    }}
+  return known.size===cells.size;
+}
+function makePuzzle(key){
+  let best=null;
+  for(let i=0;i<6;i++){const b=build(key);if(!best||b.lines.length>best.lines.length)best=b}
+  const {cells,lines}=best,P=pool(key),blank=new Set();
+  const order=shuffle([...cells.keys()]),limit=Math.round(cells.size*(.72-LEVELS[key].keep));
+  for(const k of order){if(blank.size>=limit)break;blank.add(k);if(!solvable(P,cells,lines,blank))blank.delete(k)}
+  return{cells,lines,blank};
+}
+
+let S=null,level='sedang',zoom=1,muted=false,sel=null,buf='',timer=null,ac=null;
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+muted=store.get('tts-mute',false);
+function beep(...f){if(muted)return;try{ac||=new (window.AudioContext||window.webkitAudioContext)();ac.resume();f.forEach((hz,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.09;o.type='triangle';o.frequency.value=hz;g.gain.setValueAtTime(.12,t);g.gain.exponentialRampToValueAtTime(.001,t+.12);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.13)})}catch{}}
+const fmt=s=>String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+
+function open(html){$('modal').innerHTML=html;$('ov').hidden=false;$('modal').querySelector('button')?.focus()}
+function close(){$('ov').hidden=true;sel=null;if(S)paint()}
+function ask(title,text,yes,fn){open(`<h2>${title}</h2><p>${text}</p><div class="actions"><button id="n">Kembali main</button><button class="primary" id="y">${yes}</button></div>`);$('n').onclick=close;$('y').onclick=()=>{close();fn()}}
+
+function newGame(){
+  open('<h2>Menyusun papan baru…</h2>');
+  setTimeout(()=>{const p=makePuzzle(level);
+    S={...p,level,ans:{},helped:new Set(),hints:3,sec:0,over:false,name:S?.name||$('name').value.trim()};
+    $('ov').hidden=true;show();fit();beep(523,659,784)},40);
+}
+function tick(){if(S&&!S.over&&!document.hidden&&$('profil').hidden){S.sec++;$('time').textContent=fmt(S.sec)}}
+function show(){
+  $('start').hidden=true;$('game').hidden=false;$('who').textContent=S.name;$('time').textContent=fmt(S.sec);
+  $('info').textContent=`${LEVELS[S.level].n} · Papan ${ROWS}×${COLS} · ${S.lines.length} jalur · ${S.blank.size} kotak soal · angka 1–${LEVELS[S.level].max}`;
+  $('play').hidden=S.over;$('after').hidden=!S.over;$('review').hidden=!S.over;
+  $('hint').textContent=`💡 Bantuan (${S.hints})`;$('hint').disabled=!S.hints;
+  clearInterval(timer);timer=setInterval(tick,1000);paint();if(S.over)review();
+}
+function right(k){
+  if(S.ans[k]==null)return false;
+  if(S.ans[k]===S.cells.get(k).v)return true;
+  /* jawaban lain tetap sah bila semua jalurnya menjadi persamaan benar */
+  return S.lines.filter(l=>l.includes(k)).every(l=>isTrue(l.map(j=>S.blank.has(j)?S.ans[j]:S.cells.get(j).v)));
+}
+function paint(){
+  const b=$('board');b.style.gridTemplateColumns=`repeat(${COLS},var(--s))`;b.style.setProperty('--s',40*zoom+'px');b.innerHTML='';
+  const hl=sel?S.lines.filter(l=>l.includes(sel)).flat():[];
+  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
+    const k=r+','+c,x=S.cells.get(k);
+    if(!x){b.appendChild(document.createElement('span'));continue}
+    const e=document.createElement('button'),bl=S.blank.has(k);e.className='c';
+    if(!bl){e.classList.add('given');if(!/\d/.test(x.v))e.classList.add('op');e.textContent=x.v;e.tabIndex=-1}
+    else{const a=S.ans[k];e.classList.add('blank');e.textContent=a??'?';if(a!=null)e.classList.add('filled');
+      if(S.helped.has(k))e.classList.add('help');
+      else if(S.over){const ok=right(k);e.classList.add(ok?'ok':'no');if(!ok){const m=document.createElement('em');m.textContent=x.v;e.appendChild(m)}}
+      if(!S.over&&!S.helped.has(k))e.onclick=()=>pad(k);
+      e.setAttribute('aria-label',`Baris ${r+1} kolom ${c+1}: ${a??'kosong'}`)}
+    if(hl.includes(k))e.classList.add('inline');
+    b.appendChild(e);
+  }
+  const n=Object.keys(S.ans).length;$('count').textContent=`${n} / ${S.blank.size}`;$('prog').style.width=n/S.blank.size*100+'%';
+  $('legend').innerHTML=S.over?'<span><i style="background:var(--good)"></i>Benar</span><span><i style="background:var(--bad)"></i>Salah (label hitam = kunci)</span><span><i style="background:var(--acc)"></i>Bantuan</span>':'<span><i></i>Petunjuk awal</span><span><i style="background:var(--tile);border:2px dashed var(--acc)"></i>Isi di sini</span><span><i style="background:var(--fill)"></i>Sudah diisi</span>';
+}
+function setZoom(z){zoom=Math.min(1.8,Math.max(.45,z));$('zv').textContent=Math.round(zoom*100)+'%';paint()}
+function fit(){const w=$('scroll').clientWidth-30;setZoom(Math.min(1.2,(w-(COLS-1)*3)/(COLS*40)))}
+
+function pad(k){
+  sel=k;buf=S.ans[k]||'';paint();beep(440);
+  const ctx=S.lines.filter(l=>l.includes(k)).map(l=>`<div>${l[0].split(',')[0]==l[4].split(',')[0]?'Mendatar':'Menurun'}: ${l.map(j=>j==k?'▢':S.blank.has(j)?(S.ans[j]??'?'):S.cells.get(j).v).join(' ')}</div>`).join('');
+  open(`<div class="head"><h3>Isi kotak</h3><button data-k="x" aria-label="Tutup">✕</button></div><div id="context">${ctx}</div><div id="screen" aria-live="polite"></div>
+  <div class="ops">${['+','−','×',':','='].map(o=>`<button data-k="${o}">${o}</button>`).join('')}</div>
+  <div class="keys">${['7','8','9','⌫','4','5','6','Reset','1','2','3','OK','0'].map(o=>`<button data-k="${o}" ${o=='OK'?'class="primary" style="grid-row:span 2"':o=='0'?'style="grid-column:span 3"':''}>${o}</button>`).join('')}</div>`);
+  $('modal').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>key(b.dataset.k));key('');
+}
+function key(v){
+  if(v=='x')return close();
+  if(v=='OK'){if(buf)S.ans[sel]=buf;else delete S.ans[sel];beep(660,880);return close()}
+  if(v=='Reset')buf='';else if(v=='⌫')buf=buf.slice(0,-1);
+  else if(/^\d$/.test(v)){if(!/^\d*$/.test(buf))buf='';if(buf.length<3)buf=(buf=='0'?'':buf)+v}
+  else if(v)buf=v;
+  if(v)beep(520);$('screen').textContent=buf||'…';
+}
+addEventListener('keydown',e=>{
+  if($('ov').hidden)return;
+  if(e.key=='Escape')return close();
+  if(!sel||!$('screen'))return;
+  const m={'-':'−','*':'×','x':'×','/':':',Backspace:'⌫',Enter:'OK',Delete:'Reset'}[e.key]||(/^[\d+:=]$/.test(e.key)?e.key:null);
+  if(m){e.preventDefault();key(m)}
+});
+
+function stats(){let ok=0;S.blank.forEach(k=>{if(!S.helped.has(k)&&right(k))ok++});return{ok,total:S.blank.size,bad:S.blank.size-ok-S.helped.size,score:ok*5}}
+function finish(){
+  S.over=true;const t=stats(),best=store.get('tts-best',[]);
+  best.push({n:S.name,s:t.score,t:S.sec,l:LEVELS[S.level].n});best.sort((a,b)=>b.s-a.s||a.t-b.t);store.set('tts-best',best.slice(0,5));
+  gagal=null;kirim(t);show();result();const p=t.ok/t.total;
+  if(p>=.6){beep(523,659,784,1047);for(let i=0;i<70;i++){const c=document.createElement('i');c.className='conf';c.style.cssText=`left:${rnd(100)}vw;background:hsl(${rnd(360)} 85% 58%);animation-delay:${Math.random()}s`;document.body.appendChild(c);setTimeout(()=>c.remove(),4200)}}else beep(392,330);
+}
+function result(){
+  const t=stats(),p=t.ok/t.total;
+  const msg=p==1?'SEMPURNA! Seluruh papan kamu taklukkan.':p>=.75?'HEBAT! Tinggal sedikit lagi menuju sempurna.':p>=.4?'BAGUS! Cek kunci jawaban, lalu coba papan baru.':'JANGAN MENYERAH! Mulai dari jalur yang petunjuknya paling banyak.';
+  open(`<h2>🏆 Hasil TTS Numerasi</h2><p id="rn"></p><div class="score">Total skor<b>${t.score}</b>dari maksimal ${t.total*5}</div>
+  <div class="three"><div><b>${t.ok}</b>Benar</div><div><b>${t.bad}</b>Salah / kosong</div><div><b>${fmt(S.sec)}</b>Durasi</div></div>
+  <p><b>${msg}</b></p>${S.helped.size?`<p>${S.helped.size} kotak dibuka dengan bantuan (tanpa poin).</p>`:''}
+  <p id="stat" aria-live="polite"></p><button id="retry" hidden>Coba kirim lagi</button><div class="actions"><button id="see">👁 Cek jawaban</button><button id="copy">📋 Salin skor</button></div><textarea id="ta" hidden readonly rows="3"></textarea><button class="primary big" id="re">▶ Main lagi</button>`);
+  $('rn').textContent=S.name;setStatus(status);$('retry').hidden=!gagal;
+  $('retry').onclick=()=>{const f=gagal;gagal=null;$('retry').hidden=true;f()};$('see').onclick=close;$('re').onclick=newGame;
+  $('copy').onclick=()=>{const s=`TTS NUMERASI (${LEVELS[S.level].n})\n${S.name}: skor ${t.score}/${t.total*5}, benar ${t.ok}, waktu ${fmt(S.sec)}`;
+    const fb=()=>{const a=$('ta');a.hidden=false;a.value=s;a.select();$('copy').textContent='Salin teks di bawah'};
+    try{navigator.clipboard.writeText(s).then(()=>$('copy').textContent='✓ Tersalin',fb)}catch{fb()}};
+}
+function review(){$('review').querySelector('ol').innerHTML=S.lines.map(l=>`<li>${l.map(k=>S.cells.get(k).v).join(' ')}</li>`).join('')}
+const online=()=>typeof google!=='undefined'&&!!google.script;
+function bestList(){tampil(store.get('tts-best',[]));if(online())google.script.run.withSuccessHandler(tampil).withFailureHandler(()=>{}).ambilPeringkat()}
+/* Kirim skor ke spreadsheet; status ditampilkan di jendela hasil. */
+let status='';
+function setStatus(s){status=s;if($('stat'))$('stat').textContent=s}
+function kirim(t){
+  if(!online())return setStatus('Mode lokal: skor hanya tersimpan di perangkat ini.');
+  const data={nama:S.name,tingkat:LEVELS[S.level].n,benar:t.ok,total:t.total,durasi:S.sec};
+  setStatus('Menyimpan skor…');
+  google.script.run.withSuccessHandler(b=>{setStatus('✓ Skor tersimpan');tampil(b)})
+    .withFailureHandler(()=>{setStatus('Skor gagal disimpan. Periksa internet lalu tekan Coba kirim lagi.');gagal=()=>kirim(t);if($('retry'))$('retry').hidden=false})
+    .simpanSkor(data);
+}
+let gagal=null;
+function tampil(b){$('best').hidden=!b.length;const o=$('best').querySelector('ol');o.innerHTML='';b.forEach(x=>{const li=document.createElement('li');li.textContent=`${x.n} · ${x.s} poin · ${fmt(x.t)} · ${x.l}`;o.appendChild(li)})}
+
+Object.entries(LEVELS).forEach(([k,L])=>{const b=document.createElement('button');b.innerHTML=`${L.n}<small>${L.d}</small>`;b.setAttribute('aria-pressed',k==level);b.onclick=()=>{level=k;[...$('levels').children].forEach(c=>c.setAttribute('aria-pressed',c==b));beep(500)};$('levels').appendChild(b)});
+$('go').onclick=()=>{if(!$('name').value.trim()){$('err').hidden=false;$('name').focus();return}$('err').hidden=true;S=null;newGame()};
+$('name').onkeydown=e=>{if(e.key=='Enter')$('go').click()};
+$('snd').textContent=muted?'🔇':'🔊';
+$('snd').onclick=()=>{muted=!muted;store.set('tts-mute',muted);$('snd').textContent=muted?'🔇':'🔊';beep(700)};
+$('helpBtn').onclick=()=>{sel=null;open(`<h2>Cara bermain</h2><p style="text-align:left">1. Setiap jalur 5 kotak dibaca <b>angka, operasi, angka, =, hasil</b>, mendatar ke kanan atau menurun ke bawah.<br>2. Angka di persilangan dipakai oleh dua jalur.<br>3. Semua angka bulat positif. Pada × dan : tidak ada angka 1.<br>4. Mulai dari jalur dengan petunjuk terbanyak.<br>5. Benar +5 poin. Kotak bantuan tidak berpoin.<br>6. Di komputer bisa mengetik: angka, + - * / =, Enter.</p><button class="primary" id="ok">Mengerti</button>`);$('ok').onclick=close};
+$('zi').onclick=()=>setZoom(zoom+.1);$('zo').onclick=()=>setZoom(zoom-.1);$('zv').onclick=()=>setZoom(1);$('fit').onclick=fit;
+$('new').onclick=()=>ask('Acak papan baru?','Isian di papan ini akan hilang.','Ya, acak',newGame);
+$('hint').onclick=()=>{const c=[...S.blank].filter(k=>!S.helped.has(k)&&S.ans[k]!==S.cells.get(k).v&&S.cells.get(k).v!='=');if(!c.length||!S.hints)return;const k=c[rnd(c.length)];S.ans[k]=S.cells.get(k).v;S.helped.add(k);S.hints--;show();beep(880,1175);$('board').children[k.split(',')[0]*COLS+ +k.split(',')[1]].scrollIntoView({block:'nearest',inline:'nearest'})};
+$('done').onclick=()=>{const n=Object.keys(S.ans).length,m=S.blank.size-n;ask('Yakin ingin selesai?',`Sudah terisi <b>${n}</b> kotak, belum terisi <b>${m}</b> kotak.`,'Ya, selesai',finish)};
+$('showRes').onclick=result;
+$('again').onclick=()=>{S=null;clearInterval(timer);$('game').hidden=true;$('start').hidden=false;bestList();scrollTo(0,0)};
+if(PERANCANG){$('by').textContent='Dirancang oleh: '+PERANCANG}
+bestList();
+</script>
+</body>
+</html>
